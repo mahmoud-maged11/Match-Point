@@ -1,157 +1,182 @@
 # MATCHPOINT
 
-*Your Next Opportunity Starts Here.*
+**Your Next Opportunity Starts Here.**
 
-## Project Overview
+MATCHPOINT is an opportunity discovery, personalized recommendation and labor market intelligence platform for students, fresh graduates and job seekers in Egypt.
 
-For the accepted collection-to-serving topology, startup dependencies, storage and consumer integration requirements, see the [Docker runtime guide](docs/engineering/DOCKER_RUNTIME_GUIDE.md).
+## Problem and Solution
 
-MATCHPOINT is an opportunity discovery and recommendation
-platform for students, graduates and job seekers in Egypt.
+Career opportunities are fragmented across multiple platforms. MATCHPOINT consolidates opportunity information into a unified discovery experience, supported by a structured data pipeline, personalized recommendations and market analytics.
 
-Project objectives include opportunity discovery, personalized
-recommendations, skill-gap analysis, saved opportunities,
-application tracking and market insights.
+## Features
 
-## Current Acceptance Checkpoint
-
-Date: 2026-12-08.
-
-| Workstream | Status |
-|---|---|
-| Data Collection | 5/5 phases accepted within documented scope |
-| PostgreSQL and dbt | 4/4 phases accepted within documented scope |
-| ClickHouse | Current publication acceptance pending |
-| Airflow | Integrated runtime acceptance pending |
-| Backend and frontend | Integrated acceptance pending |
-| Power BI and cloud | Final acceptance pending |
-
-## Active Collection Scope
-
-| Source | Collection unit |
-|---|---|
-| Wuzzuf | Jobs |
-| Forasna | Jobs |
-| Egyincs | Jobs |
-| Egyincs | Courses |
-| ITIDA | Programs and events |
-| NTI | Training |
-| Devpost | Hackathons |
-
-Six active sources and seven collection units.
-
-Bayt and UN Volunteers are excluded from active collection
-and current opportunity eligibility. Historical records remain
-supported.
+- Multi-source opportunity discovery, search and filtering.
+- Authentication and personalized profiles.
+- Opportunity recommendations, skill gap analysis and learning recommendations.
+- Saved opportunities and application tracking.
+- Native market analytics and Power BI dashboard snapshots.
 
 ## Architecture
 
-    Active sources
-        -> Python collectors and validation
-        -> PostgreSQL Bronze
-        -> dbt Silver
-        -> dbt Gold
-            -> ASP.NET Core API -> React
-            -> ClickHouse analytical releases
-                -> Analytics consumers / Power BI
-
-Airflow coordinates collection, transformation and publication
-quality gates. Current integrated execution remains pending.
+```mermaid
+flowchart TD
+    A[Opportunity sources] --> B[Python collectors]
+    B --> C[Validation and normalization]
+    C --> D[PostgreSQL Bronze]
+    D --> E[dbt staging and intermediate models]
+    E --> F[Silver]
+    F --> G[Gold]
+    G --> H[ClickHouse publication]
+    G --> I[ASP.NET Core API]
+    H --> I
+    H --> J[Power BI]
+    K[SQL Server] <--> I
+    I <--> L[React frontend]
+    J --> M[Dashboard snapshots]
+    M --> L
+    N[Apache Airflow] -.-> B
+    N -.-> E
+    N -.-> H
+```
 
 ## Technology Stack
 
-| Component | Technology |
+| Layer | Technology |
 |---|---|
 | Collection | Python, Requests, Beautiful Soup, Pydantic |
 | Warehouse | PostgreSQL 16 |
 | Transformation | SQL, dbt |
-| Orchestration | Apache Airflow |
-| Analytical serving | ClickHouse 25.8 configuration |
+| Analytical serving | ClickHouse 25.8 |
+| Orchestration | Apache Airflow 3.3.2 |
 | Backend | ASP.NET Core |
-| Frontend | React, Vite |
-| Visualization | Power BI |
-| Infrastructure | Docker, Git, GitHub |
+| Application database | SQL Server 2022 |
+| Frontend | React, TypeScript, Vite |
+| Business intelligence | Power BI |
+| Infrastructure | Docker, Docker Compose, Nginx, Azure |
+| Version control | Git, GitHub |
 
-## Verified Warehouse Baseline
+## Operational Collection Scope
 
-- Data contract 3.0.0; content hash version 1.
-- Ten version-tracked database migrations.
-- Six Bronze tables.
-- Six dbt seeds and 44 models.
-- Twenty Gold tables.
-- 508 dbt tests passed at WS02-P02.
-- WS02-P03 verified Gold idempotency and historical eligibility.
-- Surrogate key version 2.
+| Source | Collection unit | Strategy |
+|---|---|---|
+| Wuzzuf | Jobs | Full |
+| EgyIncs | Jobs | Incremental |
+| EgyIncs | Courses | Incremental |
+| NTI | Training | Full |
+| Devpost | Hackathons and competitions | Full |
 
-Production-scale collection, downstream identity continuity
-and fresh-clone end-to-end execution remain unverified.
+Four active sources and five collection units constitute the final operational scope. ITIDA is temporarily paused; Forasna and UN Volunteers are excluded from current collection; Bayt is decommissioned. Historical records remain subject to eligibility rules.
+
+## Data Engineering
+
+MATCHPOINT uses batch-oriented ELT with validation and normalization before Bronze ingestion.
+
+- **Bronze:** source listings, collection runs, content history, observations, invalid records and checkpoints.
+- **Silver:** standardization, lifecycle evaluation, deduplication and canonical opportunity identification.
+- **Gold:** dimensions, facts, bridges and analytical marts.
+
+The documented warehouse baseline contains six Bronze tables, ten migrations, six dbt seeds and 44 dbt models, including 20 Gold models.
+
+## Orchestration and Analytical Publication
+
+The two primary operational Airflow DAGs are `ingestion_sources` and `matchpoint_downstream`. Upstream collection and downstream transformation/publication are coordinated through completeness and eligibility gates. ClickHouse uses protected release-based publication and consumer-facing serving views.
+
+## Application and Analytics
+
+The ASP.NET Core API supports the React frontend, using SQL Server for transactional application data and PostgreSQL and ClickHouse for opportunity and analytical workloads.
+
+The final Power BI delivery contains two dashboards:
+
+1. Market Overview.
+2. Students & Fresh Graduates.
+
+Editable Power BI project artifacts are retained. The website displays static dashboard snapshots, not interactive Power BI embeds. Native application analytics remain interactive.
+
+## Accepted Data Snapshot
+
+These figures describe the documented December 2026 accepted release, not current live production statistics.
+
+| Metric | Value |
+|---|---:|
+| Source listings | 14,181 |
+| Canonical opportunities | 14,143 |
+| Published Gold tables | 20 |
+| Serving views | 15 |
+| Active opportunities | 5,042 |
+| Unknown lifecycle | 8,773 |
+| Expired opportunities | 238 |
+| Closed opportunities | 90 |
+
+## Repository Structure
+
+| Directory | Purpose |
+|---|---|
+| `scrapers/` | Collection and ingestion |
+| `database/` | Warehouse schema and migrations |
+| `dbt/` | Transformation models and tests |
+| `clickhouse/` | Analytical database configuration |
+| `clickhouse_loader/` | Analytical publication |
+| `airflow/` | Orchestration |
+| `backend/` | ASP.NET Core application |
+| `frontend/` | React application |
+| `analytics/` | Power BI artifacts |
+| `tests/` | Automated tests |
+| `tools/` | Engineering and validation utilities |
+| `docs/` | Project and engineering documentation |
 
 ## Getting Started
 
-Prerequisites: Git, Docker Compose and Python 3.12.
+Prerequisites: Git, Docker with Docker Compose, and Python 3.12 for local collector development. Power BI Desktop is required to edit the standalone dashboards.
 
-    git clone https://github.com/mahmoud-maged11/MATCHPOINT.git
-    cd MATCHPOINT
+```bash
+git clone https://github.com/mahmoud-maged11/Match-Point.git
+cd Match-Point
+```
 
-Create local environment configuration:
+Create a local `.env` from `.env.example` and configure environment-specific values securely. Validate the Compose configuration:
 
-    Copy-Item .env.example .env
+```bash
+docker compose config --quiet
+```
 
-Configure credentials securely before starting services.
+Follow the [Docker runtime guide](docs/engineering/DOCKER_RUNTIME_GUIDE.md) for initialization, startup order and integration. A fresh environment requires an authorized collection and publication workflow or a prepared dataset before populated analytics are available. Do not replay migrations against an initialized warehouse or run acceptance fixtures against production.
 
-    docker compose config --quiet
-    docker compose up -d
-    docker compose ps
+## Testing and Deployment
 
-Use an isolated development environment. Do not expose
-database credentials or commit environment files.
+Component tests and scoped acceptance evidence are documented in the [acceptance ledger](docs/engineering/PHASE_ACCEPTANCE_LEDGER.md). Historical test results do not substitute for fresh-clone validation.
 
-The version-tracked warehouse bootstrap handles database
-initialization. Do not manually replay migrations against
-an initialized database.
+MATCHPOINT was deployed to Azure using Docker, Nginx and HTTPS. The application passed documented browser acceptance checks. Cloud Airflow was deployed with its operational DAGs paused; live cloud collection and publication were outside the accepted deployment scope. See the [deployment documentation](docs/engineering/WS09/README.md).
 
-Complete fresh-clone execution remains an acceptance gate.
+## Security and Limitations
 
-## Collector Development
+Use environment-based configuration, restrict database network exposure, protect authentication credentials, and respect source access policies and rate limits. Do not commit secrets or expose raw diagnostic configuration.
 
-    python -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r scrapers/requirements.txt
-    .\.venv\Scripts\python.exe -m scrapers.main --help
-
-Persistent execution requires an authorized database target,
-explicit run identity and applicable runtime configuration.
-
-Never execute acceptance fixtures against production databases.
+Source availability and lifecycle evidence vary. Historical snapshots are not live statistics. Power BI snapshots do not refresh automatically on the website. Cloud pipeline execution was not accepted as part of deployment. Consult the engineering evidence for scope-specific limitations.
 
 ## Documentation
 
-- [Acceptance ledger](docs/engineering/PHASE_ACCEPTANCE_LEDGER.md)
-- [Compatibility matrix](docs/engineering/COMPATIBILITY_MATRIX.md)
-- [Known issues](docs/engineering/KNOWN_ISSUES_INDEX.md)
-- [Acceptance policy](docs/engineering/SECTION_21_LIVE_ACCEPTANCE_POLICY.md)
+- [Project documentation](docs/)
 - [Data contract](docs/data_contract.md)
 - [Architecture decisions](docs/architecture_decisions.md)
-- [dbt execution interface](dbt/docs/dbt_execution_interface.md)
-- [Downstream handoff](dbt/docs/handoff_andrew_airflow_clickhouse.md)
+- [Docker runtime guide](docs/engineering/DOCKER_RUNTIME_GUIDE.md)
+- [Airflow final delivery](docs/engineering/AIRFLOW_FINAL_DELIVERY.md)
+- [Final application integration](docs/engineering/FINAL_APPLICATION_INTEGRATION.md)
+- [Power BI](analytics/powerbi/README.md)
+- [Azure deployment](docs/engineering/WS09/README.md)
+- [Acceptance ledger](docs/engineering/PHASE_ACCEPTANCE_LEDGER.md)
 
-## Team Responsibilities
+Historical engineering evidence is retained and must be interpreted within its original date and scope.
 
-| Member | Responsibility |
+## Team Contributions
+
+| Team member | Responsibilities |
 |---|---|
-| Mahmoud | Collection, ingestion and backend |
-| Momen | Warehouse, dbt and data quality |
-| Andrew | Airflow and ClickHouse |
-| Ramadan | Analytics and Power BI |
-| Abdel Rahman | React frontend |
+| Mahmoud | Web Scraping, Backend Development, Frontend Development |
+| Momen | Data Warehouse, dbt Transformations, Data Quality |
+| Ramadan | Power BI, ClickHouse |
+| Andrew | ClickHouse, Apache Airflow |
+| Abdelrahman | Apache Airflow |
 
-## Development and Delivery
+## License
 
-Implement and validate phase-scoped changes, perform security
-review, update engineering documentation, commit, push and
-merge through reviewed pull requests. Verify main after merge.
-
-Respect source access policies, rate limits and privacy.
-Do not infer closure from absence in a bounded collection run.
-
-Historical documentation is retained in Git at commit
-2da564892825e214bf1ac8c0106efd9e9ce26cfd.
+See the repository license for applicable terms.

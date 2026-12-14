@@ -1,3 +1,10 @@
+> **Historical document - superseded.**
+> This file records an earlier FastAPI proposal.
+> The final backend uses ASP.NET Core and SQL Server.
+> For current integration guidance, see
+> [ASP.NET Core Handoff](handoff_aspnet_core.md).
+> Historical technical evidence below is preserved unchanged.
+
 # Downstream Handoff Contract — Mahmoud (FastAPI Backend & Bronze Ingestion Alignment)
 
 **Owner (Consumer / Upstream Ingestion):** Mahmoud (`scrapers/storage/postgres.py`, `backend/`)  

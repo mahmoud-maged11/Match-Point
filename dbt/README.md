@@ -2,14 +2,18 @@
 
 This directory contains the dbt project for the **MATCHPOINT** Data Warehouse running on **PostgreSQL 16**, aligned with **Data Contract v3.0.0** and **ADR-041 through ADR-050**.
 
-> **Current Milestone Status (Phase 5):** The dbt project foundation, Bronze source definitions, explicit lookup & generic-portal seeds, Bronze staging views, intermediate cleaning/lifecycle/deduplication models, Silver source-level and canonical opportunity models, Gold analytical dimensions/facts/bridges/marts, and dbt data quality tests are implemented and synthetic-runtime validated on an isolated PostgreSQL 16.16 test database (`matchpoint_test`). Persistent Python ingestion into Bronze (owned by Mahmoud) and downstream Airflow/ClickHouse/Power BI/Backend integration remain pending.
+> **Final Delivery Status:** Persistent Bronze ingestion,
+> dbt transformations, Airflow orchestration, ClickHouse
+> publication and application integration have been delivered
+> within their documented acceptance scopes.
+> Earlier phase-specific test results remain historical evidence.
 
 ---
 
 ## Architecture & Bronze-to-Silver Flow
 
 ```text
-Approved Physical Bronze Schema (database/migrations/001..007)
+Approved Physical Bronze Schema (database/migrations/)
   ├── bronze.collection_runs
   ├── bronze.source_listings
   ├── bronze.source_listing_history
@@ -33,7 +37,7 @@ Approved Physical Bronze Schema (database/migrations/001..007)
 ### Key Boundaries
 
 - The three physical schemas (`bronze`, `silver`, `gold`) and all six Bronze tables are created and owned by SQL migrations in `database/migrations/`. dbt **reads** from `bronze` and **never** recreates or modifies physical Bronze tables.
-- Persistent Python ingestion into Bronze (`scrapers/storage/postgres.py`) is owned by Mahmoud and remains pending. Configuring dbt sources does not imply that live ingestion is complete.
+- Persistent Bronze ingestion is implemented in the collection layer. dbt consumes the approved Bronze contract.
 - Collection timestamps (`started_at`, `last_seen_at`, `processed_at`) represent pipeline observation/processing times only — they **never** establish source publication time or absence-based listing closure (`ADR-022`, `ADR-047`).
 
 ---
@@ -74,7 +78,7 @@ dbt/
 
 ### 1. Prerequisites
 
-- **PostgreSQL 16** running locally (for example via `docker compose up -d postgres` from the repository root) with migrations `database/migrations/001` through `007` applied.
+- **PostgreSQL 16** running locally (for example via `docker compose up -d postgres` from the repository root) with the current version-tracked database migrations applied.
 - **Python 3.12** (recommended in the root `README.md` for `dbt-postgres` compatibility).
 
 ### 2. Install dbt Dependencies

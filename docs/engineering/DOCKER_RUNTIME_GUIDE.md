@@ -1,5 +1,14 @@
 # MATCHPOINT Docker runtime guide
 
+> **Scope clarification (December 14, 2026):**
+> The original guide below describes the isolated Airflow
+> acceptance environment, not the final Azure topology.
+> Frontend and backend browser integration were subsequently
+> accepted. Two static Power BI snapshots were delivered.
+> See [Final Application Integration](FINAL_APPLICATION_INTEGRATION.md)
+> and [Cloud Deployment](WS09/README.md).
+> Original runtime evidence remains preserved.
+
 ## Verified isolated architecture
 
 The accepted stack runs two manual-only Airflow DAGs using LocalExecutor. Collection executes inside the scheduler using `/opt/collectors-venv/bin/python`. The API server and DAG processor use the Airflow interpreter. The scheduler joins the Airflow internal network, the warehouse internal network and the collector-egress bridge. Each of the other seven containers has one network. Closure inspected all eight and found zero published host ports. A container name on a private network is not a Desktop or cloud gateway address.

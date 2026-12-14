@@ -15,3 +15,34 @@ Set `VITE_API_BASE_URL` to the origin serving the .NET API. Leave it empty when 
 ## Run with Docker Compose
 
 From the repository root, run `docker compose up --build`. The frontend is served at `http://localhost:${FRONTEND_PORT:-5173}` and proxies `/api/*` requests to the backend service. Configure the database and JWT environment variables using the root `.env.example` before starting the full stack.
+
+## Final Application Scope
+
+- Authentication and user profiles.
+- Opportunity search, filtering and lifecycle selection.
+- Personalized recommendations and skill gap analysis.
+- Learning recommendations.
+- Saved opportunities.
+- Native interactive market analytics.
+- Two static Power BI dashboard snapshots.
+
+The default discovery scope includes active and unknown
+opportunities. Expired and closed opportunities are
+excluded unless explicitly selected.
+
+Power BI snapshots are non-interactive and do not
+refresh automatically.
+
+## Validation
+
+    npm ci
+    npm run test
+    npm run build
+
+Browser tests require the applicable isolated environment.
+
+See [Final Application Integration](../docs/engineering/FINAL_APPLICATION_INTEGRATION.md).
+
+## Contributor
+
+Mahmoud: Frontend Development.

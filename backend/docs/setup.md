@@ -1,5 +1,21 @@
 # MATCHPOINT Backend — Local & Docker Setup Guide
 
+> **Final integration guidance (December 2026):**
+> The backend uses SQL Server for application data,
+> PostgreSQL Gold for discovery and taxonomy, and
+> ClickHouse for analytics when enabled.
+>
+> Prepare and validate the required databases before
+> starting the application. Do not initialize or overwrite
+> an existing accepted warehouse.
+>
+> Configure ClickHouse using the repository environment
+> template and application configuration.
+> Use isolated databases for development and testing.
+>
+> See the final application integration and cloud
+> deployment documents for accepted runtime evidence.
+
 ## 1. Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (`10.0.x`)
@@ -8,7 +24,7 @@
 
 ## 2. Environment Configuration
 
-Copy the root `.env.example` to `.env` in `MATCHPOINT-main/` and set your local passwords and JWT secret:
+Copy the root `.env.example` to `.env` in `repository root` and set your local passwords and JWT secret:
 
 ```bash
 cp .env.example .env
@@ -28,10 +44,10 @@ key is absent/too short or token lifetimes, issuer, or audience are invalid.
 
 ## 3. Running with Docker Compose
 
-From `MATCHPOINT-main/`:
+From `repository root`:
 
 ```bash
-docker compose up -d postgres sqlserver
+docker compose up -d --no-deps postgres sqlserver clickhouse
 ```
 
 Restore your PostgreSQL Data Warehouse backup into the `postgres` container, then apply EF Core migrations to SQL Server:
@@ -45,7 +61,7 @@ Start the Backend API container:
 
 ```bash
 cd ..
-docker compose up -d --build backend
+docker compose up -d --no-deps --build backend
 ```
 
 Swagger UI will be available at `http://localhost:<BACKEND_PORT>/swagger`.
