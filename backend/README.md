@@ -1,19 +1,47 @@
-# MATCHPOINT Backend MVP (.NET 10)
+# MATCHPOINT Backend
 
-ASP.NET Core 10 Web API exposing the MATCHPOINT Data Warehouse (PostgreSQL Gold layer) and managing user accounts, career profiles, saved opportunities, explainable recommendations, market insights, and pipeline freshness.
+ASP.NET Core 10 Web API for opportunity discovery,
+personalized recommendations, career profiles,
+saved opportunities and market intelligence.
 
 ## Architecture
 
-- **`MatchPoint.Domain`** — Entities, Data Contract v3.0.0 enums, domain exceptions.
-- **`MatchPoint.Application`** — DTOs, repository/service interfaces, FluentValidation validators, deterministic `MatchScoringEngine`.
-- **`MatchPoint.Infrastructure`** —
-  - **SQL Server (`ApplicationDbContext`, EF Core 10):** Users (ASP.NET Core Identity), `UserProfiles`, `UserPreferences`, `UserSkills`, `SavedOpportunities`, `RefreshTokens`.
-  - **PostgreSQL (`Npgsql` + `Dapper`, strictly read-only):** `WarehouseOpportunityRepository`, `WarehouseTaxonomyRepository`, `PostgresInsightsRepository`, `PostgresDataPulseRepository`, `WarehouseHealthService`.
-- **`MatchPoint.Api`** — REST controllers (`/api/v1/*`), JWT Bearer auth, fixed-window rate limiting, centralized exception middleware, Swagger/OpenAPI, health checks.
-- **`tests/`** — `MatchPoint.UnitTests` and `MatchPoint.IntegrationTests` (xUnit + `WebApplicationFactory`).
+- Domain: entities, enums and domain rules.
+- Application: DTOs, interfaces, validation and matching.
+- Infrastructure: persistence, authentication and services.
+- API: HTTP endpoints and application configuration.
 
-## Quick Links
+## Database Integration
 
-- [Setup & Docker Guide](docs/setup.md)
-- [Frontend API Contract](docs/api-contract.md)
-- [HTTP Test Collection](requests.http)
+- SQL Server: transactional application data using EF Core.
+- PostgreSQL Gold: opportunity discovery and taxonomy.
+- ClickHouse: analytical insights and pipeline freshness
+  when ClickHouse integration is enabled.
+- PostgreSQL analytics repositories remain available
+  when ClickHouse integration is disabled.
+
+## Authentication
+
+ASP.NET Core Identity and JWT-based authentication
+support protected application operations.
+
+## Testing
+
+Run the backend test suite from the backend directory:
+
+    dotnet test MatchPoint.slnx
+
+Default integration tests do not replace dedicated
+SQL Server provider acceptance.
+
+## Documentation
+
+- [Setup Guide](docs/setup.md)
+- [API Contract](docs/api-contract.md)
+- [HTTP Requests](requests.http)
+- [Final Integration](../docs/engineering/FINAL_APPLICATION_INTEGRATION.md)
+- [Docker Runtime](../docs/engineering/DOCKER_RUNTIME_GUIDE.md)
+
+## Contributor
+
+Mahmoud: Backend Development.

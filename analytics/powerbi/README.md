@@ -1,4 +1,4 @@
-﻿# MATCHPOINT — Market Intelligence Power BI Dashboard
+# MATCHPOINT — Market Intelligence Power BI Dashboard
 
 ## Overview
 This directory contains the Git-compatible Power BI Project (`.pbip`) for the **MATCHPOINT** platform, designed to provide actionable job market, skills, salary, and entry-level career intelligence for job seekers, students, and fresh graduates.
@@ -10,25 +10,21 @@ This directory contains the Git-compatible Power BI Project (`.pbip`) for the **
 
 ---
 
-## Dashboard Pages (4-Page Architecture)
+## Final Dashboard Scope
+
+The final delivered Power BI report contains two pages:
 
 1. **Market Overview**
-   - High-level market demand KPIs (`Total Opportunities`, `Active Opportunities`, `Active Opportunity Rate`, `Multi-Source Opportunities`, `Disclosed Salary Opportunities`).
-   - Breakdown by job category, opportunity type, posting timeline trends, geographic distribution, and top hiring organizations.
+2. **Students & Fresh Graduates**
 
-2. **Skills & Career Intelligence**
-   - In-demand skills ranking (Top 15 skills by active opportunities) and total unique skills (`Total Unique Skills`).
-   - Skill group distribution (`skill_group`), experience level breakdown, top 10 highest-paying skills (`Median Disclosed Salary`, scoped by single currency and salary period), and category-to-skill demand matrix.
-   - Currency and payment-period slicers are isolated to salary visuals only so non-salary charts remain unbiased across all opportunities.
+Earlier four-page and six-page plans are superseded.
 
-3. **Salary & Work Environment**
-   - Compensation benchmarks (`Median Disclosed Salary`, `Salary Disclosure Rate`).
-   - Salary comparisons across job categories and experience levels (guarded against mixing currencies and payment periods).
-   - Work mode (Remote, Hybrid, On-site) and employment type distributions across categories.
+The standalone PBIP remains editable in Power BI Desktop.
+The website displays static dashboard snapshots alongside
+native interactive application analytics.
 
-4. **Students & Fresh Graduates**
-   - Dedicated view filtered explicitly to entry-level, fresh graduate, internship, training, and student opportunities (`experience_level` & `opportunity_type`).
-   - Top entry-level skills, top hiring organizations for juniors, top entry categories, geographic distribution, and upcoming application deadlines.
+Automatic refresh and public interactive embedding are not
+part of the accepted website delivery scope.
 
 ---
 
